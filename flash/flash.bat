@@ -1,52 +1,52 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableDelayedExpansion
-title uwuAOSP elish åˆ·æœºè„šæœ¬
+title uwuAOSP 17.0.184 (elish) Ë¢»ú½Å±¾
 cd /d "%~dp0"
 
 echo ============================================================
-echo   uwuAOSP 17.0.181   elish / enuma
-echo   ç‰ˆæœ¬: 20261105-RELEASE
+echo   uwuAOSP 17.0.184   elish / enuma
+echo   °æ±¾: 17.0.184-20261210-UNOFFICIAL (user / release-keys)
 echo ============================================================
 echo.
-echo åˆ·æœºå‰è¯·ç¡®è®¤:
-echo   1. Bootloader å·²è§£é”
-echo   2. è®¾å¤‡å·²è¿›å…¥ fastboot æ¨¡å¼ï¼Œå…³æœºåŽæŒ‰ä½ éŸ³é‡ä¸‹ å’Œ ç”µæº
-echo   3. æ•°æ®çº¿è¿žæŽ¥æ­£å¸¸ï¼Œé©±åŠ¨å·²å®‰è£…
+echo Ë¢»úÇ°ÇëÈ·ÈÏ:
+echo   1. Bootloader ÒÑ½âËø
+echo   2. Éè±¸ÒÑ½øÈë fastboot Ä£Ê½£¨¹Ø»úºó°´×¡ ÒôÁ¿ÏÂ + µçÔ´£©
+echo   3. Êý¾ÝÏßÁ¬½ÓÕý³££¬Çý¶¯ÒÑ°²×°
 echo.
-echo åˆ†åŒºè¯´æ˜Ž:
-echo   super.img        åŠ¨æ€åˆ†åŒº(system/product/vendor/odm/system_ext)
-echo   boot.img         æ­£å¸¸å¯åŠ¨å†…æ ¸
-echo   boot_root_apatch.img  å¸¦ APatch root çš„å¯åŠ¨å†…æ ¸
-echo   vendor_boot.img  åŽ‚å•†å¯åŠ¨é•œåƒ
+echo ·ÖÇøËµÃ÷:
+echo   super.img        ¶¯Ì¬·ÖÇø(system/product/vendor/odm/system_ext)
+echo   boot.img         Õý³£ÄÚºË
+echo   boot_root_apatch.img  ´ø APatch root µÄ boot
+echo   vendor_boot.img  ³§ÉÌÆô¶¯¾µÏñ£¨ÄÚº¬ recovery£©
 echo   dtbo.img         DTBO
-echo   vbmeta.img       æ ¡éªŒä¿¡æ¯
-echo   vbmeta_system.img  system ä¾§æ ¡éªŒä¿¡æ¯
+echo   vbmeta.img       AVB Ð£Ñé
+echo   vbmeta_system.img  system ²à AVB Ð£Ñé
 echo.
 
 set MISSING=0
-for %%f in (boot.img boot_root_apatch.img vendor_boot.img dtbo.img vbmeta.img vbmeta_system.img super.img) do (
+for %%f in (boot.img vendor_boot.img dtbo.img vbmeta.img vbmeta_system.img super.img) do (
     if not exist "%%f" (
-        echo [é”™è¯¯] ç¼ºå°‘æ–‡ä»¶: %%f
+        echo [´íÎó] È±ÉÙÎÄ¼þ: %%f
         set MISSING=1
     )
 )
 if "!MISSING!"=="1" (
     echo.
-    echo è¯·æŠŠæ‰€æœ‰åˆ†åŒºé•œåƒå’Œæœ¬è„šæœ¬æ”¾åœ¨åŒä¸€ä¸ªæ–‡ä»¶å¤¹å†…ã€‚
+    echo Çë°ÑËùÓÐ·ÖÇø¾µÏñºÍ±¾½Å±¾·ÅÔÚÍ¬Ò»ÎÄ¼þ¼ÐÄÚ¡£
     pause
     exit /b 1
 )
 
-echo æ­£åœ¨æ£€æµ‹è®¾å¤‡ï¼Œè¯·ç¨å€™...
+echo ÕýÔÚ¼ì²âÉè±¸£¬ÇëÉÔºò...
 set FDEV=
 for /f "tokens=1,2" %%a in ('fastboot devices 2^>^&1') do (
     if /i "%%b"=="fastboot" set FDEV=%%a
 )
 if "!FDEV!"=="" (
     echo.
-    echo [é”™è¯¯] æœªæ£€æµ‹åˆ° fastboot è®¾å¤‡ã€‚
-    echo è¯·æ£€æŸ¥: æ˜¯å¦å·²è¿›å…¥ fastboot æ¨¡å¼ã€é©±åŠ¨æ˜¯å¦å®‰è£…ã€æ•°æ®çº¿æ˜¯å¦æ­£å¸¸ã€‚
+    echo [´íÎó] Î´¼ì²âµ½ fastboot Éè±¸¡£
+    echo Çë¼ì²é: ÊÇ·ñÒÑ½øÈë fastboot Ä£Ê½¡¢Çý¶¯ÊÇ·ñ°²×°¡¢Êý¾ÝÏßÊÇ·ñÕý³£¡£
     pause
     exit /b 1
 )
@@ -54,49 +54,76 @@ set DEV=
 for /f "tokens=2" %%a in ('fastboot getvar product 2^>^&1 ^| findstr /i "^product:"') do set DEV=%%a
 if "!DEV!"=="" (
     echo.
-    echo [é”™è¯¯] æ— æ³•è¯»å–è®¾å¤‡åž‹å·ã€‚
+    echo [´íÎó] ÎÞ·¨¶ÁÈ¡Éè±¸ÐÍºÅ¡£
     pause
     exit /b 1
 )
-echo æ£€æµ‹åˆ°è®¾å¤‡: !DEV!
+echo ¼ì²âµ½Éè±¸: !DEV!
 if /i "!DEV!"=="elish" goto DEV_OK
 if /i "!DEV!"=="enuma" goto DEV_OK
 echo.
-echo [é”™è¯¯] æœ¬åˆ·æœºåŒ…ä»…æ”¯æŒ elish æˆ– enumaã€‚
-echo å½“å‰è®¾å¤‡ä¸º !DEV!ï¼Œä¸ºé˜²æ­¢å˜ç –å·²åœæ­¢ã€‚
+echo [´íÎó] ±¾Ë¢»ú°ü½öÖ§³Ö elish »ò enuma¡£
+echo µ±Ç°Éè±¸Îª !DEV!£¬Îª·ÀÖ¹±ä×©ÒÑÍ£Ö¹¡£
 pause
 exit /b 1
 :DEV_OK
 
 echo.
 echo ------------------------------------------------------------
-echo æ˜¯å¦æ¸…é™¤æ•°æ® (wipe)ï¼Ÿ
-echo   ä»Ž MIUI / HyperOS åˆ·å…¥: å¿…é¡»é€‰ y
-echo   ä»Žå…¶ä»–ç±»åŽŸç”Ÿç³»ç»Ÿåˆ·å…¥: å¯å…ˆé€‰ nï¼Œå‡ºçŽ°å¼‚å¸¸å†æ¸…é™¤
+echo ÊÇ·ñÇå³ýÊý¾Ý (wipe)£¿
+echo   ´Ó MIUI / HyperOS Ë¢Èë: ±ØÐëÑ¡ y
+echo   ´Ó 17.0.181 »òÆäËûÀàÔ­ÉúÏµÍ³Ë¢Èë: ¿ÉÏÈÑ¡ n£¬Òì³£ÔÙÇå
 echo ------------------------------------------------------------
 :ASK_WIPE
-set /p WIPE=è¯·è¾“å…¥ y æ¸…é™¤æ•°æ® / n ä¿ç•™æ•°æ®ï¼Œç„¶åŽå›žè½¦:
+set WIPE=n
+set /p WIPE=ÇëÊäÈë y Çå³ýÊý¾Ý / n ±£ÁôÊý¾Ý£¨Ö±½Ó»Ø³µ±£Áô£©:
 if /i "!WIPE!"=="y" goto WIPE_OK
 if /i "!WIPE!"=="n" goto WIPE_OK
-echo è¾“å…¥æ— æ•ˆï¼Œè¯·é‡æ–°è¾“å…¥ y æˆ– nã€‚
+if "!WIPE!"=="" (set WIPE=n & goto WIPE_OK)
+echo ÊäÈëÎÞÐ§£¬ÇëÖØÐÂÊäÈë y »ò n¡£
 goto ASK_WIPE
 :WIPE_OK
 
 echo.
 echo ------------------------------------------------------------
-echo æ˜¯å¦éœ€è¦ root (APatch)ï¼Ÿ
-echo   y: åˆ·å…¥ boot_root_apatch.img
-echo   n: åˆ·å…¥æ­£å¸¸ boot.img
+echo ÊÇ·ñ²Á³ý FRP£¨»Ö¸´³ö³§±£»¤£©£¿
+echo   y: Ö´ÐÐ fastboot erase frp£¨²»É¾Êý¾Ý£¬½öÇå»Ö¸´³ö³§±£»¤±ê¼Ç£©
+echo   n: ²»²Á³ý£¨Ò»°ã²»ÐèÒª£©
+echo ------------------------------------------------------------
+:ASK_FRP
+set FRP=n
+set /p FRP=ÇëÊäÈë y ²Á³ý / n ²»²Á£¨Ö±½Ó»Ø³µ²»²Á£©:
+if /i "!FRP!"=="y" goto FRP_OK
+if /i "!FRP!"=="n" goto FRP_OK
+if "!FRP!"=="" (set FRP=n & goto FRP_OK)
+echo ÊäÈëÎÞÐ§£¬ÇëÖØÐÂÊäÈë y »ò n¡£
+goto ASK_FRP
+:FRP_OK
+
+echo.
+echo ------------------------------------------------------------
+echo ÊÇ·ñÐèÒª root (APatch)£¿
+echo   y: Ë¢Èë boot_root_apatch.img£¨¿ª»úºó°²×° APatch APK ¹ÜÀí root£©
+echo   n: Ë¢ÈëÕý³£ boot.img£¨ÎÞ root£©
 echo ------------------------------------------------------------
 :ASK_ROOT
-set /p ROOT=è¯·è¾“å…¥ y éœ€è¦ / n ä¸éœ€è¦ï¼Œç„¶åŽå›žè½¦:
+set ROOT=n
+set /p ROOT=ÇëÊäÈë y ÐèÒª root / n ²»ÐèÒª£¨Ö±½Ó»Ø³µ²» root£©:
 if /i "!ROOT!"=="y" goto ROOT_OK
 if /i "!ROOT!"=="n" goto ROOT_OK
-echo è¾“å…¥æ— æ•ˆï¼Œè¯·é‡æ–°è¾“å…¥ y æˆ– nã€‚
+if "!ROOT!"=="" (set ROOT=n & goto ROOT_OK)
+echo ÊäÈëÎÞÐ§£¬ÇëÖØÐÂÊäÈë y »ò n¡£
 goto ASK_ROOT
 :ROOT_OK
 
 if /i "!ROOT!"=="y" (
+    if not exist "boot_root_apatch.img" (
+        echo.
+        echo [´íÎó] È±ÉÙ boot_root_apatch.img£¬ÎÞ·¨Ë¢Èë root¡£
+        echo ÇëÖØÐÂÔËÐÐ½Å±¾²¢Ñ¡Ôñ n£¬»ò°Ñ boot_root_apatch.img ·Å½øÀ´¡£
+        pause
+        exit /b 1
+    )
     set BOOTIMG=boot_root_apatch.img
 ) else (
     set BOOTIMG=boot.img
@@ -104,62 +131,75 @@ if /i "!ROOT!"=="y" (
 
 echo.
 echo ============================================================
-echo å¼€å§‹åˆ·å…¥
-echo   è®¾å¤‡      : !DEV!
-echo   boot é•œåƒ : !BOOTIMG!
-echo   æ¸…é™¤æ•°æ®  : !WIPE!
+echo ¿ªÊ¼Ë¢Èë
+echo   Éè±¸      : !DEV!
+echo   boot ¾µÏñ : !BOOTIMG!
+echo   Çå³ýÊý¾Ý  : !WIPE!
+echo   ²Á³ý FRP  : !FRP!
 echo ============================================================
 echo.
 
-echo æ­£åœ¨è®¾ç½®å½“å‰æ§½ä½ä¸º a ...
+echo [1/8] ÉèÖÃµ±Ç°²ÛÎ»Îª a ...
 fastboot --set-active=a
 if errorlevel 1 goto FAIL
 
-call :FLASH boot !BOOTIMG!
-if errorlevel 1 goto FAIL
-call :FLASH vendor_boot vendor_boot.img
-if errorlevel 1 goto FAIL
-call :FLASH dtbo dtbo.img
-if errorlevel 1 goto FAIL
-call :FLASH vbmeta vbmeta.img
-if errorlevel 1 goto FAIL
-call :FLASH vbmeta_system vbmeta_system.img
+if /i "!FRP!"=="y" (
+    echo [2/8] ²Á³ý FRP ...
+    fastboot erase frp
+    if errorlevel 1 (
+        echo [¾¯¸æ] ²Á³ý FRP Ê§°Ü£¬¼ÌÐøË¢»ú¡£
+    )
+) else (
+    echo [2/8] Ìø¹ý FRP ²Á³ý
+)
+
+echo [3/8] Ë¢Èë boot ...
+fastboot flash boot !BOOTIMG!
 if errorlevel 1 goto FAIL
 
-echo.
-echo æ­£åœ¨åˆ·å…¥ superï¼ˆçº¦ 5GBï¼Œè¯·è€å¿ƒç­‰å¾…ï¼Œä¸è¦æ‹”çº¿ï¼‰...
+echo [4/8] Ë¢Èë vendor_boot£¨º¬ recovery£©...
+fastboot flash vendor_boot vendor_boot.img
+if errorlevel 1 goto FAIL
+
+echo [5/8] Ë¢Èë dtbo / vbmeta ...
+fastboot flash dtbo dtbo.img
+if errorlevel 1 goto FAIL
+fastboot flash vbmeta vbmeta.img
+if errorlevel 1 goto FAIL
+fastboot flash vbmeta_system vbmeta_system.img
+if errorlevel 1 goto FAIL
+
+echo [6/8] ½øÈë fastbootd ...
+fastboot reboot fastboot
+timeout /t 20 /nobreak >nul
+
+echo [7/8] Ë¢Èë super£¨Ô¼ 4.9GB£¬ÇëÎð°ÎÏß£©...
 fastboot flash super super.img
 if errorlevel 1 goto FAIL
 
 if /i "!WIPE!"=="y" (
-    echo.
-    echo æ­£åœ¨æ¸…é™¤æ•°æ® ...
+    echo [8/8] Çå³ýÊý¾Ý ...
+    fastboot reboot bootloader
+    timeout /t 15 /nobreak >nul
     fastboot -w
     if errorlevel 1 goto FAIL
+) else (
+    echo [8/8] ±£ÁôÊý¾Ý£¬Ìø¹ý wipe
 )
 
 echo.
-echo åˆ·å…¥å®Œæˆï¼Œæ­£åœ¨é‡å¯ ...
+echo Ë¢ÈëÍê³É£¬ÕýÔÚÖØÆô£¨Ê×´Î¿ª»ú 5-10 ·ÖÖÓ£©...
 fastboot reboot
 
 echo.
 echo ============================================================
-echo å…¨éƒ¨å®Œæˆã€‚é¦–æ¬¡å¼€æœºå¯èƒ½éœ€è¦ 5-10 åˆ†é’Ÿï¼Œè¯·è€å¿ƒç­‰å¾…ã€‚
+echo È«²¿Íê³É¡£
 echo ============================================================
 pause
 exit /b 0
 
-:FLASH
-echo æ­£åœ¨åˆ·å…¥ %~1 ...
-fastboot flash %~1 %~2
-if errorlevel 1 (
-    echo [é”™è¯¯] åˆ·å…¥ %~1 å¤±è´¥
-    exit /b 1
-)
-exit /b 0
-
 :FAIL
 echo.
-echo [é”™è¯¯] åˆ·æœºä¸­æ–­ï¼Œè¯·æ£€æŸ¥ä¸Šé¢çš„è¾“å‡ºã€‚
+echo [´íÎó] Ë¢»úÖÐ¶Ï£¬Çë¼ì²éÉÏÃæµÄÊä³ö¡£
 pause
 exit /b 1
