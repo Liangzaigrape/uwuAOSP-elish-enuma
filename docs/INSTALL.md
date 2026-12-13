@@ -92,3 +92,12 @@ fastboot reboot
 | 刷完进 recovery / fastboot | 多半没清数据，重刷并选 `y` |
 | 开机卡 logo | 确认机型是 elish / enuma；确认已清数据 |
 | 想退回 MIUI | 用小米官方线刷包重新刷入 |
+## 如果脚本提示「检测不到设备 / 找不到 fastboot.exe」
+
+脚本会自动查找 `fastboot`（脚本目录 → `platform-tools\` → PATH）并等待 60 秒。仍然失败时：
+
+1. 下载 <https://dl.google.com/android/repository/platform-tools-latest-windows.zip>，解压后把 `fastboot.exe` 放到脚本同一目录；
+2. 确认平板在 fastboot 模式（关机后按住 音量下 + 电源，屏幕显示 `FASTBOOT`）；
+3. 设备管理器里应有 `Android Bootloader Interface`，没有就装小米 USB 驱动 / Google USB Driver；
+4. 换数据线、换主板后置 USB 口，退出手机助手类软件；
+5. 若设备还在系统里（adb 能连），先 `adb reboot bootloader`。

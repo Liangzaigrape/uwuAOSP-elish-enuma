@@ -37,7 +37,7 @@
 - `checksums-split.sha256` — 分卷 SHA256
 
 > 2 个分卷与 `merge-parts.bat` 放同一文件夹，双击脚本合并出完整 zip；
-> 合并后 SHA256：`39fe7b0a6835829cb2fbf085d324b0598e227def345e33eba9a8854553f54426`
+> 合并后 SHA256：`7a3a4ec233f9025b737a7ca72f6252898ac553157444eefd1852d117e05d9911`
 
 合并后的 zip 内含：分区镜像（`super` / `boot` / `boot_root_apatch` / `vendor_boot` / `dtbo` / `vbmeta*`）、
 `flash-17.0.184.bat`、`README.txt`、APatch APK、GCam APK。
@@ -52,6 +52,7 @@
 4. 按提示选择：是否清数据、**是否擦除 FRP**、是否需要 root
 
 > 从 MIUI / HyperOS 刷入**必须清除数据**；从 17.0.181 升级可保留数据（签名相同）。
+> 如果脚本提示「检测不到设备 / 找不到 fastboot.exe」，请把 platform-tools 里的 `fastboot.exe` 放到脚本同目录，或参考 [releases/20261212.md](releases/20261212.md) 的排查步骤。
 > 机型校验仅允许 `elish` / `enuma`。
 
 ## 已知问题

@@ -11,17 +11,8 @@ echo ============================================================
 echo.
 echo 刷机前请确认:
 echo   1. Bootloader 已解锁
-echo   2. 设备已进入 fastboot 模式（关机后按住 音量下 + 电源）
+echo   2. 设备已进入 fastboot 模式（关机后按住 音量下 + 电源，出现 FASTBOOT 字样）
 echo   3. 数据线连接正常，驱动已安装
-echo.
-echo 分区说明:
-echo   super.img        动态分区(system/product/vendor/odm/system_ext)
-echo   boot.img         正常内核
-echo   boot_root_apatch.img  带 APatch root 的 boot
-echo   vendor_boot.img  厂商启动镜像（内含 recovery）
-echo   dtbo.img         DTBO
-echo   vbmeta.img       AVB 校验
-echo   vbmeta_system.img  system 侧 AVB 校验
 echo.
 
 set MISSING=0
@@ -38,35 +29,103 @@ if "!MISSING!"=="1" (
     exit /b 1
 )
 
-echo 正在检测设备，请稍候...
-set FDEV=
-for /f "tokens=1,2" %%a in ('fastboot devices 2^>^&1') do (
-    if /i "%%b"=="fastboot" set FDEV=%%a
-)
-if "!FDEV!"=="" (
+rem ---------- 查找 fastboot ----------
+set "FB="
+if exist "%~dp0fastboot.exe" set "FB=%~dp0fastboot.exe"
+if not defined FB if exist "%~dp0platform-tools\fastboot.exe" set "FB=%~dp0platform-tools\fastboot.exe"
+if not defined FB for /f "delims=" %%i in ('where fastboot 2^>nul') do if not defined FB set "FB=%%i"
+
+if not defined FB (
     echo.
-    echo [错误] 未检测到 fastboot 设备。
-    echo 请检查: 是否已进入 fastboot 模式、驱动是否安装、数据线是否正常。
+    echo [错误] 找不到 fastboot.exe
+    echo.
+    echo 你的电脑没有安装 Android platform-tools，或者没加到 PATH。
+    echo 请任选一种方式解决：
+    echo   1. 下载 platform-tools 并解压，把里面的 fastboot.exe 放到本脚本同一文件夹
+    echo   2. 把 platform-tools 文件夹加入系统环境变量 PATH，然后重开本脚本
+    echo.
+    echo 下载地址:
+    echo   https://developer.android.com/studio/releases/platform-tools
+    echo   https://dl.google.com/android/repository/platform-tools-latest-windows.zip
+    echo.
     pause
     exit /b 1
 )
-set DEV=
-for /f "tokens=2" %%a in ('fastboot getvar product 2^>^&1 ^| findstr /i "^product:"') do set DEV=%%a
-if "!DEV!"=="" (
-    echo.
-    echo [错误] 无法读取设备型号。
-    pause
-    exit /b 1
-)
-echo 检测到设备: !DEV!
-if /i "!DEV!"=="elish" goto DEV_OK
-if /i "!DEV!"=="enuma" goto DEV_OK
+echo 使用 fastboot: "!FB!"
 echo.
-echo [错误] 本刷机包仅支持 elish 或 enuma。
-echo 当前设备为 !DEV!，为防止变砖已停止。
+
+rem ---------- 等待设备 ----------
+echo 正在等待 fastboot 设备（最多 60 秒）...
+set "FDEV="
+set "TRY=0"
+:WAIT_DEV
+set /a TRY+=1
+"%FB%" devices > "%TEMP%\uwu_fb_devices.txt" 2>&1
+set "FDEV="
+for /f "tokens=1,2" %%a in ('type "%TEMP%\uwu_fb_devices.txt"') do (
+    if /i "%%b"=="fastboot" set "FDEV=%%a"
+)
+if defined FDEV goto DEV_FOUND
+if !TRY! GEQ 30 goto DEV_TIMEOUT
+<nul set /p "=."
+ping -n 3 127.0.0.1 >nul
+goto WAIT_DEV
+
+:DEV_TIMEOUT
+echo.
+echo.
+echo [错误] 60 秒内没有检测到 fastboot 设备。
+echo.
+echo fastboot devices 的输出是:
+type "%TEMP%\uwu_fb_devices.txt"
+echo.
+rem 检查是不是还在系统模式（adb）
+set "ADB="
+if exist "%~dp0adb.exe" set "ADB=%~dp0adb.exe"
+if not defined ADB if exist "%~dp0platform-tools\adb.exe" set "ADB=%~dp0platform-tools\adb.exe"
+if not defined ADB for /f "delims=" %%i in ('where adb 2^>nul') do if not defined ADB set "ADB=%%i"
+if defined ADB (
+    "%ADB%" devices > "%TEMP%\uwu_adb_devices.txt" 2>&1
+    findstr /i "device$" "%TEMP%\uwu_adb_devices.txt" >nul 2>&1
+    if not errorlevel 1 (
+        echo [提示] 检测到设备还在系统模式（adb），不是 fastboot 模式。
+        echo        请执行: adb reboot bootloader
+        echo        或者关机后按住 音量下 + 电源 进入 fastboot。
+        echo.
+    )
+)
+echo 请依次检查:
+echo   1. 平板是否真的在 fastboot 模式（屏幕显示 FASTBOOT / fastboot 字样）
+echo   2. 换一根支持数据传输的 USB 线，换电脑后面的 USB 口
+echo   3. 打开设备管理器，看有没有黄色感叹号或 "Android Bootloader Interface"
+echo      没有的话安装小米 USB 驱动 / Google USB Driver
+echo   4. 如果电脑装了手机助手、豌豆荚等，先退出，可能抢占设备
+echo.
 pause
 exit /b 1
-:DEV_OK
+
+:DEV_FOUND
+echo.
+echo 检测到设备: !FDEV!
+echo.
+
+set "DEV="
+"%FB%" getvar product > "%TEMP%\uwu_fb_product.txt" 2>&1
+for /f "tokens=2" %%a in ('type "%TEMP%\uwu_fb_product.txt" ^| findstr /i "^product:"') do set "DEV=%%a"
+if "!DEV!"=="" (
+    echo [错误] 能连上 fastboot，但读取机型失败。
+    echo 下面是 getvar product 的输出:
+    type "%TEMP%\uwu_fb_product.txt"
+    pause
+    exit /b 1
+)
+echo 设备型号: !DEV!
+if /i not "!DEV!"=="elish" if /i not "!DEV!"=="enuma" (
+    echo.
+    echo [错误] 本刷机包仅支持 elish / enuma，当前设备为 !DEV!。
+    pause
+    exit /b 1
+)
 
 echo.
 echo ------------------------------------------------------------
@@ -140,12 +199,12 @@ echo ============================================================
 echo.
 
 echo [1/8] 设置当前槽位为 a ...
-fastboot --set-active=a
+"%FB%" --set-active=a
 if errorlevel 1 goto FAIL
 
 if /i "!FRP!"=="y" (
     echo [2/8] 擦除 FRP ...
-    fastboot erase frp
+    "%FB%" erase frp
     if errorlevel 1 (
         echo [警告] 擦除 FRP 失败，继续刷机。
     )
@@ -154,34 +213,34 @@ if /i "!FRP!"=="y" (
 )
 
 echo [3/8] 刷入 boot ...
-fastboot flash boot !BOOTIMG!
+"%FB%" flash boot !BOOTIMG!
 if errorlevel 1 goto FAIL
 
 echo [4/8] 刷入 vendor_boot（含 recovery）...
-fastboot flash vendor_boot vendor_boot.img
+"%FB%" flash vendor_boot vendor_boot.img
 if errorlevel 1 goto FAIL
 
 echo [5/8] 刷入 dtbo / vbmeta ...
-fastboot flash dtbo dtbo.img
+"%FB%" flash dtbo dtbo.img
 if errorlevel 1 goto FAIL
-fastboot flash vbmeta vbmeta.img
+"%FB%" flash vbmeta vbmeta.img
 if errorlevel 1 goto FAIL
-fastboot flash vbmeta_system vbmeta_system.img
+"%FB%" flash vbmeta_system vbmeta_system.img
 if errorlevel 1 goto FAIL
 
 echo [6/8] 进入 fastbootd ...
-fastboot reboot fastboot
+"%FB%" reboot fastboot
 timeout /t 20 /nobreak >nul
 
 echo [7/8] 刷入 super（约 4.9GB，请勿拔线）...
-fastboot flash super super.img
+"%FB%" flash super super.img
 if errorlevel 1 goto FAIL
 
 if /i "!WIPE!"=="y" (
     echo [8/8] 清除数据 ...
-    fastboot reboot bootloader
+    "%FB%" reboot bootloader
     timeout /t 15 /nobreak >nul
-    fastboot -w
+    "%FB%" -w
     if errorlevel 1 goto FAIL
 ) else (
     echo [8/8] 保留数据，跳过 wipe
@@ -189,11 +248,11 @@ if /i "!WIPE!"=="y" (
 
 echo.
 echo 刷入完成，正在重启（首次开机 5-10 分钟）...
-fastboot reboot
+"%FB%" reboot
 
 echo.
 echo ============================================================
-echo 全部完成。
+echo 全部完成。若卡在开机动画，可进 recovery 做一次 Factory reset。
 echo ============================================================
 pause
 exit /b 0

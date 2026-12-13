@@ -1,4 +1,4 @@
-# uwuAOSP 17.0.184 (elish) 刷机说明
+﻿# uwuAOSP 17.0.184 (elish) 刷机说明
 
 版本：17.0.184-20261210-UNOFFICIAL-LiangzaiGrape-elish
 Build 号：CP2A.260605.016 release-keys
@@ -77,3 +77,14 @@ fastboot reboot
 - **首次开机很久**：5–10 分钟正常，会先优化应用
 - **刷完仍进 recovery/fastboot**：多半是没清数据，重新运行脚本并选 y
 - **想换回无 root**：重跑脚本，root 选 n
+## 常见问题：检测不到设备 / 找不到 fastboot.exe
+
+如果脚本提示「找不到 fastboot.exe」或「60 秒内没有检测到 fastboot 设备」：
+
+1. **没有装 platform-tools**：下载
+   https://dl.google.com/android/repository/platform-tools-latest-windows.zip
+   解压后把 `fastboot.exe` 放到刷机脚本同一文件夹（或把 platform-tools 加入 PATH），再运行脚本。
+2. **设备没在 fastboot 模式**：关机后按住 音量下 + 电源，屏幕出现 FASTBOOT 字样。
+3. **驱动问题**：设备管理器里应有 "Android Bootloader Interface"；没有就安装小米 USB 驱动或 Google USB Driver。
+4. **线/口问题**：换支持数据传输的 USB 线，优先插主板后置 USB 口；退出手机助手类软件。
+5. 如果设备还在系统里（adb 能连），先执行 `adb reboot bootloader`。
